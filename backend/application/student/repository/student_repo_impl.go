@@ -16,7 +16,7 @@ func New(db *sql.DB) student.Repository {
 }
 
 func (r *repo) GetStudents() (*[]student.Student, error) {
-	rows, err := r.db.Query("SELECT id, nis, namaLengkap, jenisKelamin, kelas, angkatan, namaAyah, namaIbu, phoneOrtu, status FROM data_siswa")
+	rows, err := r.db.Query("SELECT id, nis, namaLengkap, jenisKelamin, kelas, angkatan, namaAyah, namaIbu, phoneOrtu, status, synced FROM data_siswa")
 	if err != nil {
 		return nil, err
 	}
@@ -25,7 +25,7 @@ func (r *repo) GetStudents() (*[]student.Student, error) {
 	var students []student.Student
 	for rows.Next() {
 		var s student.Student
-		err := rows.Scan(&s.ID, &s.Nis, &s.Name, &s.Gender, &s.Kelas, &s.Angkatan, &s.NamaAyah, &s.NamaIbu, &s.Phone, &s.Status)
+		err := rows.Scan(&s.ID, &s.Nis, &s.Name, &s.Gender, &s.Kelas, &s.Angkatan, &s.NamaAyah, &s.NamaIbu, &s.Phone, &s.Status, &s.Synced)
 		if err != nil {
 			return nil, err
 		}
@@ -37,7 +37,7 @@ func (r *repo) GetStudents() (*[]student.Student, error) {
 
 func (r *repo) GetStudent(id int) (*student.Student, error) {
 	var s student.Student
-	err := r.db.QueryRow("SELECT * FROM data_siswa WHERE id = ?", id).Scan(&s.ID, &s.Nis, &s.Name, &s.Gender, &s.TempatLahir, &s.TanggalLahir, &s.Kelas, &s.Angkatan, &s.Alamat, &s.NamaAyah, &s.NamaIbu, &s.Phone, &s.Email, &s.Status, &s.Synced, &s.CreatedBy, &s.CreatedAt)
+	err := r.db.QueryRow("SELECT id, nis, namaLengkap, jenisKelamin, tempatLahir, tglLahir, kelas, angkatan, alamat, namaAyah, namaIbu, phoneOrtu, email, status, synced, createdBy, createdAt FROM data_siswa WHERE id = ?", id).Scan(&s.ID, &s.Nis, &s.Name, &s.Gender, &s.TempatLahir, &s.TanggalLahir, &s.Kelas, &s.Angkatan, &s.Alamat, &s.NamaAyah, &s.NamaIbu, &s.Phone, &s.Email, &s.Status, &s.Synced, &s.CreatedBy, &s.CreatedAt)
 	if err != nil {
 		return &student.Student{}, err
 	}
@@ -53,7 +53,7 @@ func (r *repo) CreateStudent(s *student.Student) error {
 }
 
 func (r *repo) UpdateStudent(s *student.Student) error {
-	_, err := r.db.Exec("UPDATE data_siswa SET NIS = ?, namaLengkap = ?, tempatLahir = ?, tglLahir = ?, kelas = ?, angkatan = ?, alamat = ?, namaAyah = ?, namaIbu = ?, phoneOrtu = ?, email = ?, status = ?, synced = ?  WHERE id = ?", s.Nis, s.Name, s.Gender, s.TempatLahir, s.TanggalLahir, s.Kelas, s.Angkatan, s.Alamat, s.NamaAyah, s.NamaIbu, s.Phone, s.Email, s.Status, 0, s.ID)
+	_, err := r.db.Exec("UPDATE data_siswa SET NIS = ?, namaLengkap = ?, jenisKelamin = ?, tempatLahir = ?, tglLahir = ?, kelas = ?, angkatan = ?, alamat = ?, namaAyah = ?, namaIbu = ?, phoneOrtu = ?, email = ?, status = ? WHERE id = ?", s.Nis, s.Name, s.Gender, s.TempatLahir, s.TanggalLahir, s.Kelas, s.Angkatan, s.Alamat, s.NamaAyah, s.NamaIbu, s.Phone, s.Email, s.Status, s.ID)
 	if err != nil {
 		return err
 	}
@@ -69,7 +69,7 @@ func (r *repo) DeleteStudent(id int) error {
 }
 
 func (r *repo) GetStudentsBySync() (*[]student.Student, error) {
-	rows, err := r.db.Query("SELECT id, nis, namaLengkap, jenisKelamin, tempatLahir, tglLahir, kelas, angkatan, alamat, namaAyah, namaIbu, phoneOrtu, email, status, keyData FROM data_siswa where synced=0")
+	rows, err := r.db.Query("SELECT id, nis, namaLengkap, jenisKelamin, tempatLahir, tglLahir, kelas, angkatan, alamat, namaAyah, namaIbu, phoneOrtu, email, status, keyData, createdBy FROM data_siswa where synced=0")
 	if err != nil {
 		return nil, err
 	}
@@ -78,7 +78,7 @@ func (r *repo) GetStudentsBySync() (*[]student.Student, error) {
 	var students []student.Student
 	for rows.Next() {
 		var s student.Student
-		err := rows.Scan(&s.ID, &s.Nis, &s.Name, &s.Gender, &s.TempatLahir, &s.TanggalLahir, &s.Kelas, &s.Angkatan, &s.Alamat, &s.NamaAyah, &s.NamaIbu, &s.Phone, &s.Email, &s.Status, &s.Key)
+		err := rows.Scan(&s.ID, &s.Nis, &s.Name, &s.Gender, &s.TempatLahir, &s.TanggalLahir, &s.Kelas, &s.Angkatan, &s.Alamat, &s.NamaAyah, &s.NamaIbu, &s.Phone, &s.Email, &s.Status, &s.Key, &s.CreatedBy)
 		if err != nil {
 			return nil, err
 		}

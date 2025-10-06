@@ -12,7 +12,7 @@ function Sidebar() {
         event.preventDefault();
 
         ActionLogout(localStorage.getItem('user') || '').then(() => {
-            localStorage.removeItem('user');
+            localStorage.clear();
             window.location.href = "./index.html";
         });
     }

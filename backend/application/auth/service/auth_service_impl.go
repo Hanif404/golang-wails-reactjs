@@ -44,6 +44,19 @@ func (s *service) Login(login *auth.Login) error {
 	// create in table session
 	if result == nil {
 		err = s.repo.CreateSession(&user.User{
+			Code:     resultSheet.Data.Code,
+			Name:     resultSheet.Data.Name,
+			Email:    resultSheet.Data.Email,
+			Password: resultSheet.Data.Password,
+			Role:     resultSheet.Data.Role,
+			LoginAt:  time.Now().UnixMilli(),
+		})
+		if err != nil {
+			return err
+		}
+	} else {
+		err = s.repo.UpdateSession(&user.User{
+			Code:     resultSheet.Data.Code,
 			Name:     resultSheet.Data.Name,
 			Email:    resultSheet.Data.Email,
 			Password: resultSheet.Data.Password,

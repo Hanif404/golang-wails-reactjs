@@ -2,6 +2,7 @@ package student
 
 import (
 	"database/sql"
+	authrepository "golang-wails-reactjs/backend/application/auth/repository"
 	studenthandler "golang-wails-reactjs/backend/application/student/handler"
 	studentrepository "golang-wails-reactjs/backend/application/student/repository"
 	studentservice "golang-wails-reactjs/backend/application/student/service"
@@ -15,7 +16,8 @@ type App struct {
 
 func Provider(db *sql.DB) *App {
 	repo := studentrepository.New(db)
-	service := studentservice.New(repo)
+	repoAuth := authrepository.New(db)
+	service := studentservice.New(repo, repoAuth)
 	handler := studenthandler.New(service)
 
 	return &App{

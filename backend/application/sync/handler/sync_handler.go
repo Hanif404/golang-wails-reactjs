@@ -15,15 +15,20 @@ func New(s sync.Service) *Handler {
 	}
 }
 
-func (h *Handler) PostData(email string) string {
-	payload := sync.Sync{
-		CreatedBy: email,
-	}
-	err := h.service.SaveData(&payload)
+func (h *Handler) PostUploadData(email string) string {
+	err := h.service.SyncUploadData(email)
 	if err != nil {
 		return wrapper.Response(false, err.Error(), nil)
 	}
-	return wrapper.Response(true, "Save Data Success", nil)
+	return wrapper.Response(true, "Upload Data Success", nil)
+}
+
+func (h *Handler) PostDownloadData(email string) string {
+	err := h.service.SyncDownloadData(email)
+	if err != nil {
+		return wrapper.Response(false, err.Error(), nil)
+	}
+	return wrapper.Response(true, "Download Data Success", nil)
 }
 
 func (h *Handler) GetDatas() string {
@@ -40,4 +45,12 @@ func (h *Handler) GetData(id int) string {
 		return wrapper.Response(false, err.Error(), nil)
 	}
 	return wrapper.Response(true, "Get Data by Id Success", result)
+}
+
+func (h *Handler) GetDataDetails(id int) string {
+	result, err := h.service.GetDataDetails(id)
+	if err != nil {
+		return wrapper.Response(false, err.Error(), nil)
+	}
+	return wrapper.Response(true, "Get Data Success", result)
 }

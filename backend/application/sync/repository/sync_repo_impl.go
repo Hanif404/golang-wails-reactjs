@@ -2,8 +2,10 @@ package syncrepository
 
 import (
 	"database/sql"
+	"fmt"
 	"golang-wails-reactjs/backend/domain/sync"
 	"golang-wails-reactjs/backend/pkg/google"
+	"time"
 )
 
 type repo struct {
@@ -15,6 +17,8 @@ func New(db *sql.DB) sync.Repository {
 		db,
 	}
 }
+
+var spreadSheetId string = "AKfycbxDDhQMTjfKQ5ZFBQYy8-mI9OnumVJqCgXE1AhrCy-pVHNS0a4TYcIfiAMVR0ibXdBfAg"
 
 func (r *repo) GetSyncs() (*[]sync.Sync, error) {
 	rows, err := r.db.Query("SELECT id, syncType, createdAt, createdBy, startDate, endDate, message, status FROM sync_sessions")
@@ -76,9 +80,52 @@ func (r *repo) UpdateSync(s *sync.Sync) error {
 }
 
 func (r *repo) PostGoogleSheet(sheet string, payload any) error {
-	_, err := google.PostResponse("AKfycbxDDhQMTjfKQ5ZFBQYy8-mI9OnumVJqCgXE1AhrCy-pVHNS0a4TYcIfiAMVR0ibXdBfAg", "?sheet="+sheet, payload)
+	_, err := google.PostResponse(spreadSheetId, "?sheet="+sheet, payload)
 	if err != nil {
 		return err
 	}
 	return nil
+}
+
+func (r *repo) GetGoogleSheet(sheet, userId string, resultData *interface{}) error {
+	result, err := google.GetResponse(spreadSheetId, "?sheet="+sheet+"&createdBy="+userId)
+	if err != nil {
+		return err
+	}
+	fmt.Println(result)
+	// err = json.Unmarshal(result, &resultData)
+	// if err != nil {
+	// 	fmt.Printf("Error unmarshaling JSON: %v\n", err)
+	// 	return nil
+	// }
+
+	return nil
+}
+
+func (r *repo) CreateSyncLogs(s *sync.SyncLogs) error {
+	_, err := r.db.Exec("INSERT INTO sync_logs (sessionId, tableName, recordId, message, status, createdAt) VALUES (?, ?, ?, ?, ?, ?)", s.SessionId, s.TableName, s.RecordId, s.Message, s.Status, time.Now().UnixMilli())
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (r *repo) GetSyncLogs(sessionId int) (*[]sync.SyncLogs, error) {
+	rows, err := r.db.Query("SELECT id, tableName, recordId, message, status, createdAt FROM sync_logs where sessionId = ?", sessionId)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var syncLogs []sync.SyncLogs
+	for rows.Next() {
+		var s sync.SyncLogs
+		err := rows.Scan(&s.ID, &s.TableName, &s.RecordId, &s.Message, &s.Status, &s.CreatedAt)
+		if err != nil {
+			return nil, err
+		}
+		syncLogs = append(syncLogs, s)
+	}
+
+	return &syncLogs, nil
 }

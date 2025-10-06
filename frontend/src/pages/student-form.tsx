@@ -1,5 +1,5 @@
 import { Container, Form, Row, Col, Button, Alert } from "react-bootstrap";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ActionForm, Student } from "../../wailsjs/go/student/App";
 import { student as studentModel } from "../../wailsjs/go/models";
 import { useNavigate, useParams } from "react-router-dom";
@@ -40,25 +40,30 @@ function StudentForm() {
     const updateStatus = (e: any) => setStatus(e.target.value);
 
     if(id){
-        Student(Number(id)).then(result => {
-            const jsonResult = JSON.parse(result);
-            if(jsonResult.status){
-                const data = jsonResult.data;
-                setNIS(data.nis);
-                setName(data.name);
-                setGender(data.gender);
-                setTempatLahir(data.tempat_lahir);
-                setTanggalLahir(data.tanggal_lahir);
-                setKelas(data.kelas);
-                setAngkatan(data.angkatan);
-                setAlamat(data.alamat);
-                setNamaAyah(data.nama_ayah);
-                setNamaIbu(data.nama_ibu);
-                setPhone(data.phone);
-                setEmail(data.email);
-                setStatus(data.status);
-            }
-        })
+        useEffect(() => {
+            Student(Number(id)).then(result => {
+                const jsonResult = JSON.parse(result);
+                if(jsonResult.status){
+                    const data = jsonResult.data;
+                    setNIS(data.nis);
+                    setName(data.name);
+                    setGender(data.gender);
+                    setTempatLahir(data.tempat_lahir);
+                    setTanggalLahir(data.tanggal_lahir);
+                    setKelas(data.kelas);
+                    setAngkatan(data.angkatan);
+                    setAlamat(data.alamat);
+                    setNamaAyah(data.nama_ayah);
+                    setNamaIbu(data.nama_ibu);
+                    setPhone(data.phone);
+                    setEmail(data.email);
+                    setStatus(data.status);
+                }else{
+                    setAlert(true);
+                    setMessage("terjadi kesalahan, silahkan coba kembali");
+                }
+            })
+        }, []);
     }
 
     const handleSubmit = (event: any) => {
@@ -70,6 +75,7 @@ function StudentForm() {
         setValidated(true);
 
         let student = new studentModel.Student();
+        student.id = Number(id) || 0;
         student.nis = nis;
         student.name = name;
         student.gender = gender;
@@ -83,7 +89,6 @@ function StudentForm() {
         student.phone = phone;
         student.email = email;
         student.status = status;
-        student.created_by = localStorage.getItem('user') || "";
         ActionForm(student).then((result) => {
             const jsonResult = JSON.parse(result);
             if (jsonResult.status) {

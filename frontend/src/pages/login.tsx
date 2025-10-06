@@ -24,8 +24,11 @@ function Login() {
 
             const jsonResult = JSON.parse(result);
             if (jsonResult.status) {
+                var d = new Date();
+                d.setTime(d.getTime() + (1440*60*1000)); //1 hari
                 localStorage.setItem('user', email);
-                 window.location.reload();
+                localStorage.setItem('expired', d.getTime().toString());
+                window.location.reload();
             }
             
             if (!jsonResult.status) {

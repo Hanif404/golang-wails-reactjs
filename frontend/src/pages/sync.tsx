@@ -3,7 +3,7 @@ import DataTable from 'datatables.net-react';
 import DT from 'datatables.net-bs5';
 import { useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
-import { ActionSync, Syncs } from "../../wailsjs/go/sync/App";
+import { ActionSyncDownload, ActionSyncUpload, Syncs } from "../../wailsjs/go/sync/App";
 
 DataTable.use(DT);
 
@@ -21,7 +21,18 @@ function Sync(){
     }, []);
 
     const ActionUpload = () => {
-        ActionSync(localStorage.getItem('user') || "").then((result:any) => {
+        ActionSyncUpload(localStorage.getItem('user') || "").then((result:any) => {
+            const jsonResult = JSON.parse(result);
+            if(jsonResult.status){
+                window.location.reload();
+            }else{
+                alert(jsonResult.message);
+            }
+        })
+    }
+
+    const ActionDownload  = () => {
+        ActionSyncDownload(localStorage.getItem('user') || "").then((result:any) => {
             const jsonResult = JSON.parse(result);
             if(jsonResult.status){
                 window.location.reload();
@@ -54,6 +65,7 @@ function Sync(){
                 return date.toLocaleString();
             }
         },
+        { data: 'sync_type' },
         { data: 'message' },
         { data: 'status' },
         { data: null }
@@ -61,12 +73,15 @@ function Sync(){
     return(
         <Container fluid className="mt-3">
             <Row>
-                <Col><h3>Upload Data</h3></Col>
-                <Col className="d-flex justify-content-end"><Button variant="primary" onClick={ActionUpload}>Upload ke Spreadsheet</Button></Col>
+                <Col><h3>Sync Data</h3></Col>
+                <Col className="d-flex justify-content-end">
+                    <Button variant="success" onClick={ActionDownload} style={{marginRight: 10}}>Download data</Button>
+                    <Button variant="primary" onClick={ActionUpload}>Upload data</Button>
+                </Col>
             </Row>
             <DataTable data={tableData} columns={columns} 
                 slots={{
-                    4: (data: any, row: any) => (
+                    5: (data: any, row: any) => (
                         <Button onClick={ActionShowDetail} data-id={data.id} size="sm">
                             Detail
                         </Button>
@@ -77,6 +92,7 @@ function Sync(){
                     <tr>
                         <th>Start Date</th>
                         <th>End Date</th>
+                        <th>Type</th>
                         <th>Message</th>
                         <th>Status</th>
                         <th>&nbsp;</th>

@@ -22,7 +22,7 @@ func ConnDB() *sql.DB {
 }
 
 func createTable() {
-	_, err := db.Exec("CREATE TABLE IF NOT EXISTS session (id INTEGER PRIMARY KEY, name TEXT, email TEXT, password TEXT, role TEXT, loginAt INTEGER)")
+	_, err := db.Exec("CREATE TABLE IF NOT EXISTS session (id INTEGER PRIMARY KEY, code TEXT, name TEXT, email TEXT, password TEXT, role TEXT, loginAt INTEGER)")
 	if err != nil {
 		panic(err)
 	}
@@ -32,7 +32,7 @@ func createTable() {
 		panic(err)
 	}
 
-	_, err = db.Exec("CREATE TABLE IF NOT EXISTS sync_logs (id INTEGER PRIMARY KEY, sessionId INTEGER, tableName TEXT, recordId INTEGER, operation TEXT, syncDirection TEXT, status TEXT)")
+	_, err = db.Exec("CREATE TABLE IF NOT EXISTS sync_logs (id INTEGER PRIMARY KEY, sessionId INTEGER, tableName TEXT, recordId INTEGER, message TEXT, status TEXT, createdAt INTEGER)")
 	if err != nil {
 		panic(err)
 	}

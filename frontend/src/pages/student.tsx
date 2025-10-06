@@ -60,14 +60,16 @@ function Student(){
             <DataTable data={tableData} columns={columns} 
                 slots={{
                     9: (data: any, row: any) => (
-                        <>
+                        data.synced == 0 ?
+                            <>
                             <Button onClick={editForm} data-id={data.id} size="sm">
                                 Ubah
                             </Button> &nbsp;
                             <Button variant="danger" onClick={deleteForm} data-id={data.id} size="sm">
                                 Hapus
                             </Button>
-                        </>
+                            </>
+                        : <Button variant="default" size="sm">Synced</Button>
                     )
                 }}
             className="table table-sm table-bordered">

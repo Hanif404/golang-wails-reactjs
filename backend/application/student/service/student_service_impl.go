@@ -1,6 +1,7 @@
 package studentservice
 
 import (
+	domainAuth "golang-wails-reactjs/backend/domain/auth"
 	"golang-wails-reactjs/backend/domain/student"
 	"time"
 
@@ -8,12 +9,14 @@ import (
 )
 
 type service struct {
-	repo student.Repository
+	repo     student.Repository
+	repoAuth domainAuth.Repository
 }
 
-func New(r student.Repository) student.Service {
+func New(r student.Repository, ra domainAuth.Repository) student.Service {
 	return &service{
-		repo: r,
+		repo:     r,
+		repoAuth: ra,
 	}
 }
 
@@ -26,9 +29,15 @@ func (s *service) GetStudent(id int) (*student.Student, error) {
 }
 
 func (s *service) SaveData(student *student.Student) error {
+	user, err := s.repoAuth.FindSessionlatest()
+	if err != nil {
+		return err
+	}
+
 	if student.ID == 0 {
 		student.CreatedAt = time.Now().UnixMilli()
 		student.Key = uuid.New().String()
+		student.CreatedBy = user.Code
 
 		return s.repo.CreateStudent(student)
 	}

@@ -2,6 +2,7 @@ package sync
 
 import (
 	"database/sql"
+	authRepository "golang-wails-reactjs/backend/application/auth/repository"
 	studentRepository "golang-wails-reactjs/backend/application/student/repository"
 	handler "golang-wails-reactjs/backend/application/sync/handler"
 	repository "golang-wails-reactjs/backend/application/sync/repository"
@@ -16,7 +17,8 @@ type App struct {
 func Provider(db *sql.DB) *App {
 	repo := repository.New(db)
 	studentRepo := studentRepository.New(db)
-	service := service.New(repo, studentRepo)
+	authRepo := authRepository.New(db)
+	service := service.New(repo, studentRepo, authRepo)
 	handler := handler.New(service)
 
 	return &App{
@@ -25,8 +27,12 @@ func Provider(db *sql.DB) *App {
 	}
 }
 
-func (a *App) ActionSync(email string) string {
-	return a.handler.PostData(email)
+func (a *App) ActionSyncUpload(email string) string {
+	return a.handler.PostUploadData(email)
+}
+
+func (a *App) ActionSyncDownload(email string) string {
+	return a.handler.PostDownloadData(email)
 }
 
 func (a *App) Syncs() string {
@@ -35,4 +41,8 @@ func (a *App) Syncs() string {
 
 func (a *App) Sync(id int) string {
 	return a.handler.GetData(id)
+}
+
+func (a *App) SyncDetails(id int) string {
+	return a.handler.GetDataDetails(id)
 }
