@@ -9,4 +9,5 @@ type Repository interface {
 
 	GetStudentsBySync() (*[]Student, error)
 	UpdateStudentSynced(id int) error
+	CreateOrUpdateStudent(student *Student) error
 }

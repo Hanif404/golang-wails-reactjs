@@ -12,13 +12,13 @@ type Sync struct {
 }
 
 type SyncLogs struct {
-	ID        int    `json:"id"`
-	SessionId int64  `json:"session_id"`
-	TableName string `json:"table_name"`
-	RecordId  string `json:"record_id"`
-	Message   string `json:"message"`
-	Status    string `json:"status"`
-	CreatedAt int64  `json:"created_at"`
+	ID          int    `json:"id"`
+	SessionId   int64  `json:"session_id"`
+	TableName   string `json:"table_name"`
+	SuccessData int    `json:"success_data"`
+	FailedData  int    `json:"failed_data"`
+	Message     string `json:"message"`
+	CreatedAt   int64  `json:"created_at"`
 }
 
 type SyncStudent struct {
@@ -36,4 +36,10 @@ type SyncStudent struct {
 	Status    string `json:"status"`
 	Key       string `json:"key"`
 	CreatedBy string `json:"created_by"`
+}
+
+type SyncResponse struct {
+	Status  bool            `json:"status"`
+	Message string          `json:"message"`
+	Data    [][]interface{} `json:"data"`
 }

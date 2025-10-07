@@ -24,9 +24,9 @@ function SyncDetail(){
 
     const columns = [
         { data: 'table_name' },
-        { data: 'record_id' },
+        { data: 'success_data' },
+        { data: 'failed_data' },
         { data: 'message' },
-        { data: 'status' },
         { 
             data: 'created_at',
             render: (data: any) => {
@@ -50,9 +50,9 @@ function SyncDetail(){
                 <thead>
                     <tr>
                         <th>Table Name</th>
-                        <th>Record Id</th>
+                        <th>Success</th>
+                        <th>Failed</th>
                         <th>Message</th>
-                        <th>Status</th>
                         <th>Created At</th>
                     </tr>
                 </thead>

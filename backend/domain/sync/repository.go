@@ -9,5 +9,5 @@ type Repository interface {
 	UpdateSync(sync *Sync) error
 	CreateSyncLogs(syncLogs *SyncLogs) error
 	PostGoogleSheet(sheet string, payload any) error
-	GetGoogleSheet(sheet, createdBy string, result *interface{}) error
+	GetGoogleSheet(sheet, createdBy string) ([][]interface{}, error)
 }

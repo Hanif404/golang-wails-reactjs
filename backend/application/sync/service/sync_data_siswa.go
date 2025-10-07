@@ -4,6 +4,9 @@ import (
 	"fmt"
 	"golang-wails-reactjs/backend/domain/student"
 	"golang-wails-reactjs/backend/domain/sync"
+	"golang-wails-reactjs/backend/utils"
+
+	"strings"
 )
 
 func (s *service) uploadStudent(sheetName string, syncId int64) string {
@@ -13,6 +16,9 @@ func (s *service) uploadStudent(sheetName string, syncId int64) string {
 	}
 
 	//sync data
+	successCount := 0
+	failedCount := 0
+	message := "-"
 	for _, student := range *result {
 		//send to sheet
 		ttl := fmt.Sprintf("%s, %s", student.TempatLahir, student.TanggalLahir)
@@ -34,22 +40,10 @@ func (s *service) uploadStudent(sheetName string, syncId int64) string {
 			CreatedBy: student.CreatedBy,
 		})
 		if err != nil {
-			message = err.Error()
-		}
-		status := "success"
-		if message != "-" {
-			status = "failed"
-		}
-
-		err = s.repo.CreateSyncLogs(&sync.SyncLogs{
-			SessionId: syncId,
-			TableName: sheetName,
-			RecordId:  student.Key,
-			Message:   message,
-			Status:    status,
-		})
-		if err != nil {
-			return err.Error()
+			message += err.Error()
+			failedCount++
+		} else {
+			successCount++
 		}
 
 		//update synced
@@ -58,39 +52,72 @@ func (s *service) uploadStudent(sheetName string, syncId int64) string {
 			return err.Error()
 		}
 	}
+
+	err = s.repo.CreateSyncLogs(&sync.SyncLogs{
+		SessionId:   syncId,
+		TableName:   sheetName,
+		SuccessData: successCount,
+		FailedData:  failedCount,
+		Message:     message,
+	})
+	if err != nil {
+		return err.Error()
+	}
 	return "success"
 }
 
 func (s *service) downloadStudent(sheetName, userId string, syncId int64) string {
-	var students []student.Student
-	var result interface{} = &students
-	err := s.repo.GetGoogleSheet(sheetName, userId, &result)
+	result, err := s.repo.GetGoogleSheet(sheetName, userId)
 	if err != nil {
 		return err.Error()
 	}
+	successCount := 0
+	failedCount := 0
+	message := "-"
+	for _, row := range result {
+		ttl := strings.Split(row[3].(string), ", ")
+		tempat := ""
+		tanggal := ""
+		if len(ttl) > 1 {
+			tempat = ttl[0]
+			tanggal = ttl[1]
+		}
 
-	// for _, student := range students {
-	// 	message := "-"
-	// 	err = s.studentRepo.CreateOrUpdateStudent(&student)
-	// 	if err != nil {
-	// 		message = err.Error()
-	// 	}
-	// 	status := "success"
-	// 	if message != "-" {
-	// 		status = "failed"
-	// 	}
-
-	// 	err = s.repo.CreateSyncLogs(&sync.SyncLogs{
-	// 		SessionId: syncId,
-	// 		TableName: sheetName,
-	// 		RecordId:  student.Key,
-	// 		Message:   message,
-	// 		Status:    status,
-	// 	})
-	// 	if err != nil {
-	// 		return err.Error()
-	// 	}
-	// }
-
+		student := student.Student{
+			Nis:          utils.ConvertToString(row[0]),
+			Name:         utils.ConvertToString(row[1]),
+			Gender:       utils.ConvertToString(row[2]),
+			TempatLahir:  tempat,
+			TanggalLahir: tanggal,
+			Kelas:        utils.ConvertToString(row[4]),
+			Angkatan:     utils.ConvertToString(row[5]),
+			Alamat:       utils.ConvertToString(row[6]),
+			NamaAyah:     utils.ConvertToString(row[7]),
+			NamaIbu:      utils.ConvertToString(row[8]),
+			Phone:        utils.ConvertToString(row[9]),
+			Email:        utils.ConvertToString(row[10]),
+			Status:       utils.ConvertToString(row[11]),
+			Key:          utils.ConvertToString(row[12]),
+			CreatedBy:    utils.ConvertToString(row[13]),
+			Synced:       true,
+		}
+		err = s.studentRepo.CreateOrUpdateStudent(&student)
+		if err != nil {
+			message += err.Error()
+			failedCount++
+		} else {
+			successCount++
+		}
+	}
+	err = s.repo.CreateSyncLogs(&sync.SyncLogs{
+		SessionId:   syncId,
+		TableName:   sheetName,
+		SuccessData: successCount,
+		FailedData:  failedCount,
+		Message:     message,
+	})
+	if err != nil {
+		return err.Error()
+	}
 	return "success"
 }

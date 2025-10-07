@@ -2,7 +2,9 @@ package studentrepository
 
 import (
 	"database/sql"
+	"fmt"
 	"golang-wails-reactjs/backend/domain/student"
+	"time"
 )
 
 type repo struct {
@@ -16,7 +18,7 @@ func New(db *sql.DB) student.Repository {
 }
 
 func (r *repo) GetStudents() (*[]student.Student, error) {
-	rows, err := r.db.Query("SELECT id, nis, namaLengkap, jenisKelamin, kelas, angkatan, namaAyah, namaIbu, phoneOrtu, status, synced FROM data_siswa")
+	rows, err := r.db.Query("SELECT id, nis, namaLengkap, jenisKelamin, kelas, angkatan, namaAyah, namaIbu, phoneOrtu, status, synced FROM data_siswa ORDER BY id DESC")
 	if err != nil {
 		return nil, err
 	}
@@ -92,6 +94,18 @@ func (r *repo) UpdateStudentSynced(id int) error {
 	_, err := r.db.Exec("UPDATE data_siswa SET synced = ?  WHERE id = ?", 1, id)
 	if err != nil {
 		return err
+	}
+	return nil
+}
+
+func (r *repo) CreateOrUpdateStudent(s *student.Student) error {
+	upsertSQL := `
+        INSERT INTO data_siswa (NIS, namaLengkap, jenisKelamin, tempatLahir, tglLahir, kelas, angkatan, alamat, namaAyah, namaIbu, phoneOrtu, email, status, keyData, createdBy, createdAt, synced) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(keyData) DO UPDATE SET NIS = excluded.NIS, namaLengkap = excluded.namaLengkap, jenisKelamin = excluded.jenisKelamin, tempatLahir = excluded.tempatLahir, tglLahir = excluded.tglLahir, kelas = excluded.kelas, angkatan = excluded.angkatan, alamat = excluded.alamat, namaAyah = excluded.namaAyah, namaIbu = excluded.namaIbu, phoneOrtu = excluded.phoneOrtu, email = excluded.email, status = excluded.status, synced = excluded.synced WHERE keyData = excluded.keyData;`
+
+	_, err := r.db.Exec(upsertSQL, s.Nis, s.Name, s.Gender, s.TempatLahir, s.TanggalLahir, s.Kelas, s.Angkatan, s.Alamat, s.NamaAyah, s.NamaIbu, s.Phone, s.Email, s.Status, s.Key, s.CreatedBy, time.Now().UnixMilli(), s.Synced)
+	if err != nil {
+		return fmt.Errorf("id %s, error %s ;", s.Key, err.Error())
 	}
 	return nil
 }
